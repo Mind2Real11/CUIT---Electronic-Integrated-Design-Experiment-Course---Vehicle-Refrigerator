@@ -1,0 +1,22 @@
+{
+    "C_Cpp.intelliSenseEngine": "disabled",
+    "C_Cpp.default.configurationProvider": "",
+    "C_Cpp.default.compileCommands": "E:/Project/dianzong/MDK-ARM/out/dianzong/dianzong/compile_commands.json",
+    "C_Cpp.default.compilerPath": "D:/Cadence/OrCADX_25.1/Roaming/SPB_Data/.vcpkg/artifacts/2139c4c6/compilers.arm.armclang/6.24.0/bin/armclang.exe",
+    "C_Cpp.default.intelliSenseMode": "windows-clang-arm",
+    "C_Cpp.default.browse.path": [
+        "E:/Project/dianzong/Core",
+        "E:/Project/dianzong/Drivers",
+        "E:/Project/dianzong/MDK-ARM"
+    ],
+    "clangd.enable": true,
+    "editor.quickSuggestions": {
+        "other": "on",
+        "comments": "off",
+        "strings": "off"
+    },
+    "editor.suggestOnTriggerCharacters": true,
+    "clangd.arguments": [
+        "--compile-commands-dir=E:/Project/dianzong/MDK-ARM/out/dianzong/dianzong"
+    ]
+}

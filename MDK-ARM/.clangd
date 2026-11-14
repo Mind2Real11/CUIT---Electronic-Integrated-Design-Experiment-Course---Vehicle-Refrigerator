@@ -1,0 +1,10 @@
+CompileFlags:
+  CompilationDatabase: e:\Project\dianzong\MDK-ARM\out\dianzong\dianzong
+
+---
+If:
+  PathMatch: .*\.(c|C|h)$
+CompileFlags:
+  Add:
+    - -include
+    - e:\Project\dianzong\MDK-ARM\out\dianzong\dianzong\compile_macros_c.h

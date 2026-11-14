@@ -1,0 +1,9 @@
+{
+    "targetSet": {
+        "dianzong": {
+            "activeTargetType": "dianzong"
+        }
+    },
+    "activeSolution": "../dianzong.csolution.yml",
+    "activeTarget": "dianzong"
+}

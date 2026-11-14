@@ -1,0 +1,3 @@
+本模块暂时只提供Arduino UNO的例程，
+SparkFun_Qwiic_Humidity_AHT20
+文件夹复制放到Arduino的安装文件夹里的libraries文件夹里，然后打开里面的examples里的例程

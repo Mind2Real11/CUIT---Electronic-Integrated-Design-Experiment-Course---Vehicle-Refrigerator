@@ -1,0 +1,25 @@
+# Keil and CMSIS build output
+/dianzong/
+/out/
+/tmp/
+*.cbuild-idx.yml
+*.cbuild-pack.yml
+
+# Compiler and linker output
+*.o
+*.obj
+*.d
+*.dep
+*.axf
+*.elf
+*.hex
+*.bin
+*.map
+*.lst
+*.lnp
+*.lib
+*.build_log.htm
+
+# Local IDE state and logs
+*.uvguix.*
+*.log
