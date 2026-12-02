@@ -23,33 +23,45 @@ void PID_Init(PID_t *p)
   */
 void PID_Update(PID_t *p)
 {
-	/*获取本次误差和上次误差*/
-	p->Error1 = p->Error0;					//获取上次误差
-	p->Error0 = p->Target - p->Actual;		//获取本次误差，目标值减实际值，即为误差值
-	
-	/*外环误差积分（累加）*/
-	/*如果Ki不为0，才进行误差积分，这样做的目的是便于调试*/
-	/*因为在调试时，我们可能先把Ki设置为0，这时积分项无作用，误差消除不了，误差积分会积累到很大的值*/
-	/*后续一旦Ki不为0，那么因为误差积分已经积累到很大的值了，这就导致积分项疯狂输出，不利于调试*/
-	if (p->Ki != 0)				//如果Ki不为0
-	{
-		p->ErrorInt += p->Error0;	//进行误差积分
-	}
-	else							//否则
-	{
-		p->ErrorInt = 0;			//误差积分直接归0
-	}
-	
-	/*PID计算*/
-	/*使用位置式PID公式，计算得到输出值*/
-	p->Out = p->Kp * p->Error0
-		   + p->Ki * p->ErrorInt
-		   + p->Kd * (p->Error0 - p->Error1);
-	
-	/*输出限幅*/
-	if (p->Out > p->OutMax) {p->Out = p->OutMax;}	//限制输出值最大为结构体指定的OutMax
-	if (p->Out < p->OutMin) {p->Out = p->OutMin;}	//限制输出值最小为结构体指定的OutMin
+    PID_UpdateTimed(p, 1.0f);
 }
 
+void PID_UpdateTimed(PID_t *p, float fDeltaSeconds)
+{
+    p->Error1 = p->Error0;
+    p->Error0 = p->Target - p->Actual;
 
+    float fBaseOutput = p->Kp * p->Error0;
+    if (p->Kd != 0.0f && fDeltaSeconds > 0.0f)
+    {
+        fBaseOutput += p->Kd * (p->Error0 - p->Error1) / fDeltaSeconds;
+    }
 
+    if (p->Ki == 0.0f)
+    {
+        p->ErrorInt = 0.0f;
+    }
+    else if (fDeltaSeconds > 0.0f)
+    {
+        const float fIntegralChange = p->Error0 * fDeltaSeconds;
+        const float fOutputChange = p->Ki * fIntegralChange;
+        const float fCandidateOutput = fBaseOutput + p->Ki * p->ErrorInt + fOutputChange;
+
+        /* Skip integration that would drive the output further past a limit. */
+        if (!((fCandidateOutput > p->OutMax && fOutputChange > 0.0f) ||
+              (fCandidateOutput < p->OutMin && fOutputChange < 0.0f)))
+        {
+            p->ErrorInt += fIntegralChange;
+        }
+    }
+
+    p->Out = fBaseOutput + p->Ki * p->ErrorInt;
+    if (p->Out > p->OutMax)
+    {
+        p->Out = p->OutMax;
+    }
+    if (p->Out < p->OutMin)
+    {
+        p->Out = p->OutMin;
+    }
+}

@@ -6,10 +6,46 @@
 #include "Key.h"
 #include "i2c.h"
 #include "MYI2C.h"
+#include "CoolingControl.h"
 
 void SystemClock_Config(void);
-static uint8_t u8KeyNum;
 static volatile uint8_t aht_scan_pending;
+
+enum
+{
+    OLED_TARGET_Y = 0,
+    OLED_READ_T_Y = 8,
+    OLED_OUT_Y = 16,
+    OLED_ROW_HEIGHT = 8,
+    OLED_ROW_WIDTH = 128
+};
+
+static const int8_t i8TargetSteps_[] = {0, 1, -1, 10, -10};
+
+static void DisplayTarget(void)
+{
+    OLED_ClearArea(0, OLED_TARGET_Y, OLED_ROW_WIDTH, OLED_ROW_HEIGHT);
+    OLED_Printf(0, OLED_TARGET_Y, OLED_6X8, "Target:%.1f", (double)fCooling_GetTarget());
+}
+
+static void DisplayReading(float fTemperature, bool bValid)
+{
+    OLED_ClearArea(0, OLED_READ_T_Y, OLED_ROW_WIDTH, OLED_ROW_HEIGHT);
+    if (bValid)
+    {
+        OLED_Printf(0, OLED_READ_T_Y, OLED_6X8, "ReadT:%.2f", (double)fTemperature);
+    }
+    else
+    {
+        OLED_ShowString(0, OLED_READ_T_Y, "ReadT:--", OLED_6X8);
+    }
+}
+
+static void DisplayOutput(void)
+{
+    OLED_ClearArea(0, OLED_OUT_Y, OLED_ROW_WIDTH, OLED_ROW_HEIGHT);
+    OLED_Printf(0, OLED_OUT_Y, OLED_6X8, "Out:%.1f", (double)fCooling_GetOutput());
+}
 
 int main(void)
 {
@@ -26,8 +62,10 @@ int main(void)
     }
 
     OLED_Init();
-    OLED_Printf(0, 0, OLED_6X8, "test1");
-    OLED_Printf(0, 16, OLED_6X8, "T: --");
+    OLED_Clear();
+    DisplayTarget();
+    DisplayReading(0.0f, false);
+    DisplayOutput();
     OLED_Update();
     while (1)
     {
@@ -39,23 +77,33 @@ int main(void)
         __set_PRIMASK(primask);
         if (scan_pending)
         {
-            uint8_t previous_step = SENx.Step;
             MYI2C_Handle(&SENx);
-            if (previous_step == SENSOR_MEASURE && SENx.Step == SENSOR_COMPLETE && SENx.ErrFlag == 0)
-            {
-                OLED_ClearArea(0, 16, 128, 8);
-                OLED_Printf(0, 16, OLED_6X8, "T:%.6f", SENx.T);
-                OLED_UpdateArea(0, 16, 128, 8);
-            }
         }
-        u8KeyNum = Key_GetNum();
-        if (u8KeyNum != 0)
+        const uint8_t u8KeyNum = Key_GetNum();
+        if (u8KeyNum != 0U && u8KeyNum < sizeof(i8TargetSteps_) / sizeof(i8TargetSteps_[0]))
         {
-            OLED_Printf(0, 8, OLED_6X8, "key%d", u8KeyNum);
-            OLED_UpdateArea(0, 8, 30, 8);
+            Cooling_AdjustTarget(i8TargetSteps_[u8KeyNum]);
+            DisplayTarget();
+            DisplayOutput();
+            OLED_UpdateArea(0, OLED_TARGET_Y, OLED_ROW_WIDTH, OLED_ROW_HEIGHT);
+            OLED_UpdateArea(0, OLED_OUT_Y, OLED_ROW_WIDTH, OLED_ROW_HEIGHT);
         }
     }
     return 0;
+}
+
+void MYI2C_MeasurementComplete(const MYI2C_Struct *pst)
+{
+    if (pst != &SENx)
+    {
+        return;
+    }
+
+    const bool bValid = pst->ErrFlag == 0U;
+    Cooling_UpdateReading(pst->T, bValid);
+    DisplayReading(pst->T, bValid);
+    DisplayOutput();
+    OLED_UpdateArea(0, OLED_READ_T_Y, OLED_ROW_WIDTH, 2 * OLED_ROW_HEIGHT);
 }
 
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)

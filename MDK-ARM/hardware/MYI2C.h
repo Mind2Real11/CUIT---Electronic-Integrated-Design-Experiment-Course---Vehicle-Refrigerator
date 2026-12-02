@@ -29,6 +29,8 @@ extern MYI2C_Struct SENx;
 
 void MYI2C_Init(MYI2C_Struct *pst, unsigned int ReadTimMS, unsigned char xAddr);
 void MYI2C_Handle(MYI2C_Struct *pst);
+/* Called from MYI2C_Handle once per finished attempt, with ErrFlag indicating validity. */
+void MYI2C_MeasurementComplete(const MYI2C_Struct *pst);
 unsigned char MYI2C_READ_FUNC(MYI2C_Struct *pst, unsigned char device_addr,
                                unsigned char register_addr, unsigned char *pDat, unsigned char len);
 unsigned char MYI2C_WRITE_FUNC(MYI2C_Struct *pst, unsigned char device_addr,

@@ -787,6 +787,16 @@
               <FileType>1</FileType>
               <FilePath>usr/main.c</FilePath>
             </File>
+            <File>
+              <FileName>PID.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>usr/PID.c</FilePath>
+            </File>
+            <File>
+              <FileName>CoolingControl.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>usr/CoolingControl.c</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>

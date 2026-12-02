@@ -108,6 +108,8 @@ project:
     - group: usr
       files:
         - file: usr/main.c
+        - file: usr/PID.c
+        - file: usr/CoolingControl.c
     - group: hardware
       files:
         - file: hardware/MYI2C.c

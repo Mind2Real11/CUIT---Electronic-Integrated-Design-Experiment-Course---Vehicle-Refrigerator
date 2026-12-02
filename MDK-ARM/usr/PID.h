@@ -20,6 +20,7 @@ typedef struct {		//定义PID结构体变量类型
 
 void PID_Init(PID_t *p);
 void PID_Update(PID_t *p);
+void PID_UpdateTimed(PID_t *p, float fDeltaSeconds);
 
 #endif
 

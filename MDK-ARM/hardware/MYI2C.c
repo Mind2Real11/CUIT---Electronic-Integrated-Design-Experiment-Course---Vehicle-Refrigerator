@@ -65,11 +65,17 @@ unsigned char CheckCrc8(unsigned char *pDat, unsigned char Lenth)
     return crc;
 }
 
+__weak void MYI2C_MeasurementComplete(const MYI2C_Struct *pst)
+{
+    (void)pst;
+}
+
 /* Call every MYI2C_Tick ms from the main loop, never from an ISR. */
 void MYI2C_Handle(MYI2C_Struct *pst)
 {
     uint32_t raw;
     if (pst == NULL) return;
+    const uint8_t u8PreviousStep = pst->Step;
     pst->timcnt += MYI2C_Tick;
     if (pst->timcnt > PowerOnTim && pst->Step == SENSOR_IDLE) {
         pst->SendByte[0] = 0x33U;
@@ -97,5 +103,9 @@ void MYI2C_Handle(MYI2C_Struct *pst)
     } else if (pst->timcnt > pst->SetRTim) {
         pst->Step = SENSOR_IDLE;
         pst->timcnt = 0U;
+    }
+
+    if (pst->Step == SENSOR_COMPLETE && u8PreviousStep != SENSOR_COMPLETE) {
+        MYI2C_MeasurementComplete(pst);
     }
 }
